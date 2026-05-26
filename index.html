@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ERPSim — Reflexión de Equipo</title>
+<title>ERPSim — Presentaciones</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -11,31 +11,31 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg:       #07070f;
-  --surface:  rgba(255,255,255,.045);
-  --border:   rgba(255,255,255,.09);
-  --purple:   #a78bfa;
-  --purple2:  #6d28d9;
-  --green:    #34d399;
-  --amber:    #fbbf24;
-  --red:      #f87171;
-  --text:     #f1f5f9;
-  --sub:      #94a3b8;
-  --dim:      #475569;
-  --frame-light-bg: #f4f3ee;
-  --frame-dark-bg:  #0b0b17;
+  --bg:      #07070f;
+  --surface: rgba(255,255,255,.045);
+  --border:  rgba(255,255,255,.09);
+  --purple:  #a78bfa;
+  --purple2: #6d28d9;
+  --green:   #34d399;
+  --text:    #f1f5f9;
+  --sub:     #94a3b8;
+  --dim:     #475569;
 }
 
-html, body {
-  width: 100%; height: 100%;
-  overflow: hidden;
+body {
+  min-height: 100vh;
   background: var(--bg);
   font-family: 'Inter', system-ui, sans-serif;
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
 }
 
-/* Very subtle dot grid on body */
+/* Dot grid background */
 body::after {
   content: '';
   position: fixed; inset: 0;
@@ -45,721 +45,237 @@ body::after {
   z-index: 0;
 }
 
-/* ═══════════════════════════
-   SLIDE ENGINE
-═══════════════════════════ */
-.deck {
-  position: fixed; inset: 0;
-  z-index: 1;
-}
-
-.slide {
-  position: absolute; inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 52px 80px 76px;
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity .4s cubic-bezier(.4,0,.2,1),
-              transform .4s cubic-bezier(.4,0,.2,1);
+/* Ambient glow */
+body::before {
+  content: '';
+  position: fixed;
+  top: -200px; left: 50%; transform: translateX(-50%);
+  width: 700px; height: 700px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(109,40,217,.18) 0%, transparent 65%);
   pointer-events: none;
+  z-index: 0;
+}
+
+.wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 900px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.eyebrow {
+  font-size: 10.5px; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--purple);
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-bottom: 18px;
+}
+
+.eyebrow::before, .eyebrow::after {
+  content: '';
+  width: 24px; height: 1.5px;
+  background: var(--purple);
+}
+
+.title {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 900;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+  margin-bottom: 14px;
+}
+
+.title span { color: var(--purple); }
+
+.subtitle {
+  font-size: 15px;
+  color: var(--sub);
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+/* Card */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px 28px 28px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   overflow: hidden;
+  cursor: pointer;
+  transition: border-color .25s, transform .25s, box-shadow .25s;
 }
 
-.slide.active {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: all;
+.card:hover {
+  border-color: rgba(167,139,250,.4);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(109,40,217,.2), 0 4px 16px rgba(0,0,0,.4);
 }
 
-/* ═══════════════════════════
-   CHROME
-═══════════════════════════ */
-#progress {
-  position: fixed; top: 0; left: 0;
+/* Top color bar */
+.card-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
   height: 2px;
   background: linear-gradient(90deg, var(--purple2), var(--purple), #c4b5fd);
-  transition: width .35s ease;
-  z-index: 300;
-  box-shadow: 0 0 12px rgba(167,139,250,.5);
 }
 
-#counter {
-  position: fixed; top: 22px; right: 36px;
-  font-size: 11px; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase;
+.card-icon {
+  font-size: 28px;
+  margin-bottom: 20px;
+  line-height: 1;
+}
+
+.card-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .13em; text-transform: uppercase;
   color: var(--dim);
-  z-index: 300;
+  margin-bottom: 8px;
 }
 
-#hint {
-  position: fixed; bottom: 26px; right: 36px;
-  font-size: 10px; font-weight: 500;
-  letter-spacing: .08em; text-transform: uppercase;
-  color: var(--dim);
-  z-index: 300;
+.card-title {
+  font-size: 20px; font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--text);
+  margin-bottom: 10px;
 }
 
-#dots {
-  position: fixed; bottom: 24px;
-  left: 50%; transform: translateX(-50%);
-  display: flex; gap: 7px;
-  z-index: 300;
-}
-
-.dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  border: 1.5px solid var(--dim);
-  background: transparent;
-  cursor: pointer;
-  transition: border-color .25s, background .25s, transform .25s;
-}
-
-.dot.active {
-  background: var(--purple);
-  border-color: var(--purple);
-  transform: scale(1.35);
-}
-
-/* ═══════════════════════════
-   TYPOGRAPHY PRIMITIVES
-═══════════════════════════ */
-.kicker {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: 10.5px; font-weight: 700;
-  letter-spacing: .14em; text-transform: uppercase;
-  color: var(--purple);
-}
-
-.kicker::before {
-  content: '';
-  width: 16px; height: 1.5px;
-  background: var(--purple);
-  flex-shrink: 0;
-}
-
-.display {
-  font-size: clamp(34px, 4.2vw, 58px);
-  font-weight: 800; letter-spacing: -.028em; line-height: 1.06;
-}
-
-.headline {
-  font-size: clamp(20px, 2.4vw, 32px);
-  font-weight: 700; letter-spacing: -.02em; line-height: 1.1;
-}
-
-.body-lg {
-  font-size: 15px; line-height: 1.65; color: var(--sub);
-}
-
-.caption {
-  font-size: 13.5px; line-height: 1.55; color: var(--sub); font-weight: 400;
-}
-
-/* color utilities */
-.c-purple { color: var(--purple); }
-.c-green  { color: var(--green);  }
-.c-amber  { color: var(--amber);  }
-.c-red    { color: var(--red);    }
-
-/* ═══════════════════════════
-   IMAGE FRAMES
-═══════════════════════════ */
-.frame {
-  border-radius: 14px;
-  overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-}
-
-/* Light bg: dashboard charts with cream/white background */
-.frame.light {
-  background: var(--frame-light-bg);
-  border: 1px solid rgba(0,0,0,.12);
-  box-shadow:
-    0 2px 4px rgba(0,0,0,.15),
-    0 8px 24px rgba(0,0,0,.3),
-    0 28px 60px rgba(0,0,0,.45);
-}
-
-/* Dark bg: SAP Fiori screens */
-.frame.dark {
-  background: var(--frame-dark-bg);
-  border: 1px solid rgba(255,255,255,.1);
-  box-shadow:
-    0 2px 4px rgba(0,0,0,.3),
-    0 8px 24px rgba(0,0,0,.5),
-    0 28px 60px rgba(0,0,0,.65),
-    0 0 0 1px rgba(167,139,250,.06);
-}
-
-.frame img {
-  width: 100%; height: 100%;
-  object-fit: contain; display: block;
-}
-
-/* ═══════════════════════════
-   S1 — PORTADA
-═══════════════════════════ */
-.s-cover {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  padding-bottom: 88px;
-}
-
-/* Ambient glow blobs */
-.s-cover .blob1 {
-  position: absolute; top: -160px; right: -100px;
-  width: 640px; height: 640px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(109,40,217,.22) 0%, transparent 65%);
-  pointer-events: none;
-}
-.s-cover .blob2 {
-  position: absolute; bottom: -180px; left: 40px;
-  width: 440px; height: 440px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(52,211,153,.08) 0%, transparent 65%);
-  pointer-events: none;
-}
-.s-cover .blob3 {
-  position: absolute; top: 30%; right: 15%;
-  width: 320px; height: 320px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(251,191,36,.06) 0%, transparent 65%);
-  pointer-events: none;
-}
-
-.cover-eyebrow {
-  font-size: 11px; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase;
-  color: var(--dim);
-  margin-bottom: 28px;
-}
-
-.cover-title {
-  font-size: clamp(56px, 7.5vw, 100px);
-  font-weight: 900; letter-spacing: -.038em; line-height: .95;
+.card-desc {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.6;
+  flex: 1;
   margin-bottom: 24px;
 }
 
-.cover-title .accent { color: var(--purple); }
-
-.cover-rule {
-  width: 48px; height: 2px;
-  background: linear-gradient(90deg, var(--purple), transparent);
-  margin-bottom: 20px;
+.card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--purple);
 }
 
-.cover-sub {
-  font-size: 17px; font-weight: 400;
-  color: var(--sub); margin-bottom: 48px;
-  max-width: 520px; line-height: 1.6;
+.card-cta::after {
+  content: '→';
+  transition: transform .2s;
 }
 
-.cover-chips { display: flex; gap: 10px; }
-
-.chip {
-  padding: 7px 18px; border-radius: 100px;
-  background: var(--surface); border: 1px solid var(--border);
-  font-size: 13px; font-weight: 500; color: var(--text);
+.card:hover .card-cta::after {
+  transform: translateX(4px);
 }
 
-.cover-stamp {
-  position: absolute; top: 26px; left: 80px;
-  font-size: 10.5px; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase;
-  color: var(--dim);
+/* Placeholder card (coming soon) */
+.card.soon {
+  opacity: .45;
+  cursor: default;
+  pointer-events: none;
 }
 
-/* ═══════════════════════════
-   S2 — STATS
-═══════════════════════════ */
-.s-stats {
-  flex-direction: column; align-items: flex-start;
-  gap: 0; width: 100%;
+.card.soon .card-bar {
+  background: var(--dim);
 }
 
-.stats-header { margin-bottom: 48px; }
-
-.stats-grid {
-  display: grid; grid-template-columns: repeat(3,1fr);
-  gap: 18px; width: 100%;
-}
-
-.stat-card {
-  padding: 32px 28px 28px;
-  background: var(--surface);
-  border-radius: 16px;
-  position: relative; overflow: hidden;
-}
-
-/* Colored top edge per card */
-.stat-card .card-edge {
-  position: absolute; top: 0; left: 0; right: 0; height: 2px;
-}
-
-.stat-card .stat-kicker {
-  font-size: 10px; font-weight: 700;
-  letter-spacing: .13em; text-transform: uppercase;
-  color: var(--dim); margin-bottom: 18px;
-}
-
-.stat-card .stat-val {
-  font-size: clamp(22px, 2.8vw, 40px);
-  font-weight: 900; letter-spacing: -.03em;
-  line-height: 1; margin-bottom: 14px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.stat-card .stat-note {
-  font-size: 13px; color: var(--sub); line-height: 1.55;
-}
-
-/* ═══════════════════════════
-   S-IMG: FULL-WIDTH IMAGE
-═══════════════════════════ */
-.s-img {
-  flex-direction: column; align-items: flex-start;
-  gap: 0; padding-bottom: 68px;
-}
-
-.img-hd { margin-bottom: 22px; flex-shrink: 0; }
-
-.img-hd .kicker { margin-bottom: 10px; }
-
-.img-wrap {
-  flex: 1; width: 100%; min-height: 0;
-}
-
-.img-wrap .frame {
-  width: 100%; height: 100%;
-}
-
-.img-foot {
-  margin-top: 16px; flex-shrink: 0;
-}
-
-/* ═══════════════════════════
-   S-SPLIT: 2-COLUMN
-═══════════════════════════ */
-.s-split {
-  flex-direction: row; align-items: stretch;
-  gap: 20px; padding-bottom: 68px;
-}
-
-.scol {
-  flex: 1; display: flex; flex-direction: column;
-  gap: 0; min-width: 0;
-}
-
-.scol-hd {
-  margin-bottom: 18px; flex-shrink: 0;
-}
-.scol-hd .kicker { margin-bottom: 8px; }
-
-.scol-wrap {
-  flex: 1; min-height: 0;
-}
-
-.scol-wrap .frame {
-  width: 100%; height: 100%;
-}
-
-.scol-foot {
-  margin-top: 14px; flex-shrink: 0;
-}
-
-.vsep {
-  width: 1px; background: var(--border);
-  flex-shrink: 0; align-self: stretch; margin: 0 4px;
-}
-
-/* ═══════════════════════════
-   S-LEARN: APRENDIZAJES
-═══════════════════════════ */
-.s-learn {
-  flex-direction: column; align-items: flex-start;
-  max-width: 920px; width: 100%; gap: 0;
-}
-
-.learn-hd { margin-bottom: 40px; }
-.learn-hd .kicker { margin-bottom: 10px; }
-
-.learn-list {
-  width: 100%;
-  border-top: 1px solid var(--border);
-}
-
-.learn-row {
-  display: grid; grid-template-columns: 52px 1fr auto;
-  gap: 20px 28px;
-  padding: 24px 4px;
-  border-bottom: 1px solid var(--border);
-  align-items: start;
-}
-
-.learn-n {
-  font-size: 10.5px; font-weight: 800;
-  color: var(--purple); letter-spacing: .1em;
-  text-transform: uppercase; padding-top: 3px;
-}
-
-.learn-body {}
-
-.learn-ttl {
-  font-size: 16.5px; font-weight: 600;
-  color: var(--text); margin-bottom: 5px;
-  letter-spacing: -.015em;
-}
-
-.learn-dsc {
-  font-size: 13.5px; color: var(--sub); line-height: 1.6;
-}
-
-.learn-tag {
-  font-size: 10px; font-weight: 700;
+.soon-badge {
+  position: absolute;
+  top: 18px; right: 18px;
+  font-size: 9px; font-weight: 700;
   letter-spacing: .1em; text-transform: uppercase;
-  padding: 3px 10px; border-radius: 100px;
+  color: var(--dim);
   border: 1px solid var(--border);
-  color: var(--dim); white-space: nowrap;
-  margin-top: 3px;
+  border-radius: 100px;
+  padding: 3px 9px;
+}
+
+/* Footer */
+.footer {
+  margin-top: 56px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--dim);
 }
 </style>
 </head>
 <body>
 
-<div id="progress"></div>
-<div id="counter">01 / 10</div>
-<div id="hint">← → para navegar</div>
-<div id="dots"></div>
+<div class="wrapper">
 
-<div class="deck">
-
-<!-- ══════════════════════════════════
-     S1 · PORTADA
-══════════════════════════════════ -->
-<div class="slide s-cover active">
-  <div class="blob1"></div>
-  <div class="blob2"></div>
-  <div class="blob3"></div>
-
-  <div class="cover-stamp">ERPSim · Manufacturing Extended · 2026</div>
-
-  <div class="cover-eyebrow">Presentación de equipo · SAP ERP Simulation</div>
-
-  <div class="cover-title">
-    Reflexión<br>de <span class="accent">Equipo</span>
+  <div class="header">
+    <div class="eyebrow">ERPSim · Manufacturing Extended · 2026</div>
+    <div class="title">Presentaciones<br>de <span>Equipo</span></div>
+    <p class="subtitle">Reflexiones, resultados y aprendizajes de cinco rondas<br>competitivas en SAP ERP Simulation.</p>
   </div>
 
-  <div class="cover-rule"></div>
+  <div class="grid">
 
-  <p class="cover-sub">
-    Cinco rondas competitivas tomando decisiones de manufactura
-    en SAP con 90 segundos por día virtual.
-  </p>
-
-  <div class="cover-chips">
-    <span class="chip">Anaél — Producción</span>
-    <span class="chip">Angello — Ventas</span>
-    <span class="chip">Sofía — Analytics</span>
-  </div>
-</div>
-
-
-<!-- ══════════════════════════════════
-     S2 · ¿CÓMO NOS FUE?
-══════════════════════════════════ -->
-<div class="slide s-stats">
-  <div class="stats-header">
-    <div class="kicker">Resultados finales</div>
-    <div class="display" style="margin-top:10px">¿Cómo nos fue?</div>
-    <p class="body-lg" style="margin-top:12px; max-width:540px">
-      Terminamos la simulación con un rating crediticio sólido y
-      una valoración de empresa que creció de negativo a casi €100M.
-    </p>
-  </div>
-
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="card-edge" style="background:linear-gradient(90deg,var(--purple),var(--purple2))"></div>
-      <div class="stat-kicker">Valoración final</div>
-      <div class="stat-val c-purple">€96.43M</div>
-      <div class="stat-note">Al cierre de la simulación<br>tras 5 rondas completas</div>
-    </div>
-    <div class="stat-card">
-      <div class="card-edge" style="background:linear-gradient(90deg,var(--green),#059669)"></div>
-      <div class="stat-kicker">Credit Rating</div>
-      <div class="stat-val c-green">AA+</div>
-      <div class="stat-note">Gestión de deuda saludable<br>durante toda la simulación</div>
-    </div>
-    <div class="stat-card">
-      <div class="card-edge" style="background:linear-gradient(90deg,var(--amber),#d97706)"></div>
-      <div class="stat-kicker">Pico histórico</div>
-      <div class="stat-val c-amber">€100.58M</div>
-      <div class="stat-note">Alcanzado en R5 / Día 8<br>antes del cierre final</div>
-    </div>
-  </div>
-</div>
-
-
-<!-- ══════════════════════════════════
-     S3 · CURVA DE VALORACIÓN
-══════════════════════════════════ -->
-<div class="slide s-img">
-  <div class="img-hd">
-    <div class="kicker">Company Valuation</div>
-    <div class="display" style="margin-top:10px">
-      De valoración negativa en R1 a <span class="c-purple">€96.43M</span>
-    </div>
-  </div>
-  <div class="img-wrap">
-    <div class="frame light">
-      <img src="Captura de pantalla 2026-05-23 212412.png" alt="Curva de valoración R1–R5">
-    </div>
-  </div>
-  <div class="img-foot">
-    <span class="caption">La caída de −13% en R3 fue el momento más crítico — la recuperación sostenida desde R4 confirmó la estrategia</span>
-  </div>
-</div>
-
-
-<!-- ══════════════════════════════════
-     S4 · VENTAS POR REGIÓN
-══════════════════════════════════ -->
-<div class="slide s-img">
-  <div class="img-hd">
-    <div class="kicker">Ventas</div>
-    <div class="display" style="margin-top:10px">
-      F04 y F12 dominaron las <span class="c-green">tres regiones</span>
-    </div>
-  </div>
-  <div class="img-wrap">
-    <div class="frame light">
-      <img src="Captura de pantalla 2026-05-23 212503.png" alt="Ventas por producto y región — ronda actual">
-    </div>
-  </div>
-  <div class="img-foot">
-    <span class="caption">Raisin Muesli (F04) y 1kg Blueberry (F12) generaron el mayor volumen en North · South · West</span>
-  </div>
-</div>
-
-
-<!-- ══════════════════════════════════
-     S5 · BALANCE SHEET
-══════════════════════════════════ -->
-<div class="slide s-img">
-  <div class="img-hd">
-    <div class="kicker">Financiero</div>
-    <div class="display" style="margin-top:10px">
-      Profit <span class="c-green">×5</span> en cinco rondas
-    </div>
-  </div>
-  <div class="img-wrap">
-    <div class="frame light">
-      <img src="Captura de pantalla 2026-05-23 212613.png" alt="Balance Sheet histórico por ronda">
-    </div>
-  </div>
-  <div class="img-foot">
-    <span class="caption">De €620k en R1 a €3.6M en R5 · El Banco se mantuvo estable mientras el Profit acumulado aceleró desde R3</span>
-  </div>
-</div>
-
-
-<!-- ══════════════════════════════════
-     S6 · BOM — GESTIÓN DE RECETAS
-══════════════════════════════════ -->
-<div class="slide s-img">
-  <div class="img-hd">
-    <div class="kicker">SAP · Bill of Materials</div>
-    <div class="display" style="margin-top:10px">
-      Validación de <span class="c-purple">BOM</span> antes de cada orden
-    </div>
-  </div>
-  <div class="img-wrap">
-    <div class="frame dark">
-      <img src="Captura de pantalla 2026-05-26 185551.png" alt="Gestión de BOM por producto en SAP">
-    </div>
-  </div>
-  <div class="img-foot">
-    <span class="caption">Cada producto requería un BOM válido para procesar órdenes · Un BOM inválido bloqueaba las ventas del material completo</span>
-  </div>
-</div>
-
-
-<!-- ══════════════════════════════════
-     S7 · RANKING DE RENTABILIDAD
-══════════════════════════════════ -->
-<div class="slide s-img">
-  <div class="img-hd">
-    <div class="kicker">Rentabilidad real — histórico</div>
-    <div class="display" style="margin-top:10px">
-      Márgenes <span class="c-amber">&gt;70%</span> en todos los productos top
-    </div>
-  </div>
-  <div class="img-wrap">
-    <div class="frame light">
-      <img src="Captura de pantalla 2026-05-23 212535.png" alt="Ranking de rentabilidad por producto">
-    </div>
-  </div>
-  <div class="img-foot">
-    <span class="caption">#1 II-F11 1kg Nut Muesli — €1.7M revenue, margen 71.3% · #2 II-F04 Raisin — €1.4M, margen 82.8%</span>
-  </div>
-</div>
-
-
-<!-- ══════════════════════════════════
-     S7 · HISTORIAL DE PRODUCCIÓN SAP
-══════════════════════════════════ -->
-<div class="slide s-img">
-  <div class="img-hd">
-    <div class="kicker">SAP · Historial de producción</div>
-    <div class="display" style="margin-top:10px">
-      eficiencia en un <span class="c-purple">90% de producción</span>
-    </div>
-  </div>
-  <div class="img-wrap">
-    <div class="frame dark">
-      <img src="WhatsApp Image 2026-05-23 at 9.10.08 PM.jpeg" alt="Historial de producción SAP — rondas 4 y 5">
-    </div>
-  </div>
-  <div class="img-foot">
-    <span class="caption">Producción diaria visualizada en SAP Fiori · La variabilidad por día revela el impacto de los changeovers</span>
-  </div>
-</div>
-
-
-<!-- ══════════════════════════════════
-     S8 · DIFICULTADES
-══════════════════════════════════ -->
-<div class="slide s-split">
-  <div class="scol">
-    <div class="scol-hd">
-      <div class="kicker">Dificultad principal</div>
-      <div class="headline" style="margin-top:8px">Setup &amp; Changeovers</div>
-    </div>
-    <div class="scol-wrap">
-      <div class="frame light">
-        <img src="Captura de pantalla 2026-05-23 212345.png" alt="Setup por producto — análisis de changeovers">
+    <!-- Presentación 1 -->
+    <a class="card" href="presentacion1.html">
+      <div class="card-bar"></div>
+      <div class="card-icon">🎞</div>
+      <div class="card-label">Presentación 01</div>
+      <div class="card-title">Reflexión de Equipo</div>
+      <div class="card-desc">
+        Resultados finales, curva de valoración, ventas por región,
+        márgenes, producción SAP y aprendizajes clave.
       </div>
-    </div>
-    <div class="scol-foot">
-      <p class="caption">F02 y F05 al <strong style="color:var(--red)">100%</strong> de changeovers · F06 acumuló <strong style="color:var(--amber)">27h</strong> de setup en el período</p>
-    </div>
-  </div>
+      <div class="card-cta">Ver presentación</div>
+    </a>
 
-  <div class="vsep"></div>
-
-  <div class="scol">
-    <div class="scol-hd">
-      <div class="kicker">SAP Fiori · CO41</div>
-      <div class="headline" style="margin-top:8px">90 seg/día bajo presión</div>
-    </div>
-    <div class="scol-wrap">
-      <div class="frame dark">
-        <img src="Captura de pantalla 2026-05-23 211949.png" alt="SAP CO41 — Conversión de órdenes planificadas">
+    <!-- Placeholder 2 -->
+    <div class="card soon">
+      <div class="card-bar"></div>
+      <div class="soon-badge">Próximamente</div>
+      <div class="card-icon">📊</div>
+      <div class="card-label">Presentación 02</div>
+      <div class="card-title">Análisis Financiero</div>
+      <div class="card-desc">
+        P&amp;L detallado por ronda, evolución del credit rating
+        y comparativa de márgenes por producto.
       </div>
+      <div class="card-cta">Ver presentación</div>
     </div>
-    <div class="scol-foot">
-      <p class="caption">Conversión de planned orders en CO41 con tiempo real limitado · Errores de coordinación costaban rondas enteras</p>
+
+    <!-- Placeholder 3 -->
+    <div class="card soon">
+      <div class="card-bar"></div>
+      <div class="soon-badge">Próximamente</div>
+      <div class="card-icon">🏭</div>
+      <div class="card-label">Presentación 03</div>
+      <div class="card-title">Estrategia de Producción</div>
+      <div class="card-desc">
+        Optimización de changeovers, gestión de BOM y planificación
+        de materiales con MD61 y CO41.
+      </div>
+      <div class="card-cta">Ver presentación</div>
     </div>
+
   </div>
+
+  <div class="footer">Anaél · Angello · Sofía &nbsp;·&nbsp; SAP ERP Simulation 2026</div>
+
 </div>
 
-
-<!-- ══════════════════════════════════
-     S9 · APRENDIZAJES
-══════════════════════════════════ -->
-<div class="slide">
-  <div class="s-learn">
-    <div class="learn-hd">
-      <div class="kicker">Reflexión final</div>
-      <div class="display" style="margin-top:10px">Lo que aprendimos</div>
-    </div>
-
-    <div class="learn-list">
-      <div class="learn-row">
-        <span class="learn-n">01</span>
-        <div class="learn-body">
-          <div class="learn-ttl">Consolidar lotes reduce drásticamente el setup time</div>
-          <div class="learn-dsc">Menos changeovers = más capacidad productiva disponible. El costo oculto de cambiar producto es mayor de lo que parece.</div>
-        </div>
-        <span class="learn-tag">Producción</span>
-      </div>
-      <div class="learn-row">
-        <span class="learn-n">02</span>
-        <div class="learn-body">
-          <div class="learn-ttl">El pricing dinámico impacta directo en la valoración</div>
-          <div class="learn-dsc">Reaccionar rápido al precio de mercado fue la diferencia entre ganar y perder margen en rondas clave.</div>
-        </div>
-        <span class="learn-tag">Ventas</span>
-      </div>
-      <div class="learn-row">
-        <span class="learn-n">03</span>
-        <div class="learn-body">
-          <div class="learn-ttl">Anticipar el MRP evita rupturas de inventario</div>
-          <div class="learn-dsc">Ejecutar MD61 y MD01 antes de llegar a cero stock fue crítico — una ruptura podía destruir una ronda.</div>
-        </div>
-        <span class="learn-tag">Planificación</span>
-      </div>
-      <div class="learn-row">
-        <span class="learn-n">04</span>
-        <div class="learn-body">
-          <div class="learn-ttl">Un dashboard propio cambia la velocidad de decisión</div>
-          <div class="learn-dsc">Ver valoración, margen y stock en tiempo real nos permitió actuar antes de que el problema fuera visible en SAP.</div>
-        </div>
-        <span class="learn-tag">Analytics</span>
-      </div>
-    </div>
-  </div>
-</div>
-
-</div><!-- /deck -->
-
-<script>
-const slides = Array.from(document.querySelectorAll('.deck .slide'));
-const counterEl = document.getElementById('counter');
-const progressEl = document.getElementById('progress');
-const dotsEl     = document.getElementById('dots');
-let cur = 0;
-const N = slides.length;
-
-// Build nav dots
-slides.forEach((_, i) => {
-  const d = document.createElement('div');
-  d.className = 'dot' + (i === 0 ? ' active' : '');
-  d.addEventListener('click', () => go(i));
-  dotsEl.appendChild(d);
-});
-
-function go(n) {
-  n = Math.max(0, Math.min(n, N - 1));
-  if (n === cur) return;
-  slides[cur].classList.remove('active');
-  dotsEl.children[cur].classList.remove('active');
-  cur = n;
-  slides[cur].classList.add('active');
-  dotsEl.children[cur].classList.add('active');
-  counterEl.textContent = String(cur + 1).padStart(2,'0') + ' / ' + String(N).padStart(2,'0');
-  progressEl.style.width = ((cur + 1) / N * 100) + '%';
-}
-
-// Keyboard
-document.addEventListener('keydown', e => {
-  if (['ArrowRight','Space','ArrowDown','PageDown','Enter'].includes(e.key)) {
-    e.preventDefault(); go(cur + 1);
-  } else if (['ArrowLeft','ArrowUp','PageUp'].includes(e.key)) {
-    e.preventDefault(); go(cur - 1);
-  }
-});
-
-// Click to advance
-document.querySelector('.deck').addEventListener('click', e => {
-  if (!e.target.closest('#dots')) go(cur + 1);
-});
-
-// Init progress
-progressEl.style.width = (1 / N * 100) + '%';
-</script>
 </body>
 </html>
